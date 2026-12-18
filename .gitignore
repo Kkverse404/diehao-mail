@@ -1,0 +1,21 @@
+# Upstream clones & local workspace artifacts
+.upstream/
+.work/
+dist/
+node_modules/
+
+# Built binaries & installers
+sidecar/bin/
+*.exe
+*.dmg
+*.app
+*.apk
+*.ipa
+*.so
+*.a
+*.dylib
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.local

@@ -1,0 +1,15 @@
+{
+  "productName": "叠号邮箱",
+  "identifier": "com.kkverse404.diehaomail",
+  "bundle": {
+    "externalBin": ["binaries/sing-box", "binaries/godwit-maild"],
+    "resources": {
+      "resources/native/*": "native/"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "nsis/diehao-mail-hooks.nsh"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "overlayVersion": "0.1.0",
+  "diehao": {
+    "repo": "ldjx7/multi-agent-account-manager",
+    "ref": "v0.9.1",
+    "commit": "043804d2d1235a5f65f535e463ae4d7f8b5ff2aa"
+  },
+  "godwit": {
+    "repo": "godwit-email/godwit",
+    "ref": "v1.47.0",
+    "commit": "7a34f3fa1affc3e43e46675502ae9bb35432ab4f"
+  }
+}

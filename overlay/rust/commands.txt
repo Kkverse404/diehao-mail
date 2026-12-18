@@ -1,0 +1,11 @@
+mail_list_profiles
+mail_create_profile
+mail_update_profile
+mail_delete_profile
+mail_status
+mail_restart
+mail_rpc
+mail_fetch_media
+mail_save_attachment
+mail_pick_and_stage_attachment
+mail_list_proxy_pools

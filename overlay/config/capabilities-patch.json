@@ -1,0 +1,20 @@
+{
+  "identifier": "extensions-local-diehao-mail",
+  "description": "Grant Diehao Mail sidecar commands strictly to the local manager webview",
+  "local": true,
+  "windows": ["main", "manager"],
+  "webviews": ["manager"],
+  "permissions": [
+    "pro:allow-mail-list-profiles",
+    "pro:allow-mail-create-profile",
+    "pro:allow-mail-update-profile",
+    "pro:allow-mail-delete-profile",
+    "pro:allow-mail-status",
+    "pro:allow-mail-restart",
+    "pro:allow-mail-rpc",
+    "pro:allow-mail-fetch-media",
+    "pro:allow-mail-save-attachment",
+    "pro:allow-mail-pick-and-stage-attachment",
+    "pro:allow-mail-list-proxy-pools"
+  ]
+}

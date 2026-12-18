@@ -1,0 +1,18 @@
+{
+  "name": "diehao-mail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent overlay integrating Godwit email engine into Diehao (Multi-Agent Account Manager).",
+  "license": "Apache-2.0",
+  "scripts": {
+    "sync": "node scripts/sync-upstreams.mjs",
+    "check-upstream": "node scripts/sync-upstreams.mjs --check-latest",
+    "verify": "node scripts/verify-overlay.mjs",
+    "apply": "node scripts/apply-pro.mjs",
+    "apply:check": "node scripts/apply-pro.mjs --check",
+    "revert": "node scripts/apply-pro.mjs --revert",
+    "sidecar": "node scripts/build-sidecar.mjs --out-dir .upstream/diehao/src-tauri/binaries --resources-dir .upstream/diehao/src-tauri/resources/native",
+    "smoke": "node scripts/smoke-sidecar.mjs"
+  }
+}

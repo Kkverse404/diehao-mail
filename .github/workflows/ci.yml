@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Verify (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-2025
+            targets: x86_64-pc-windows-msvc
+          - name: macOS
+            runner: macos-15
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read pinned upstream refs
+        id: upstream
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("upstream.json", "utf8"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `diehao_repo=${m.diehao.repo}\ndiehao_ref=${m.diehao.commit}\ngodwit_repo=${m.godwit.repo}\ngodwit_ref=${m.godwit.commit}\n`);
+          '
+
+      - name: Checkout Diehao
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.upstream.outputs.diehao_repo }}
+          ref: ${{ steps.upstream.outputs.diehao_ref }}
+          path: .upstream/diehao
+          persist-credentials: false
+
+      - name: Checkout Godwit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.upstream.outputs.godwit_repo }}
+          ref: ${{ steps.upstream.outputs.godwit_ref }}
+          path: .upstream/godwit
+          persist-credentials: false
+
+      - name: Verify overlay contract & upstream anchors
+        run: node scripts/verify-overlay.mjs --diehao-dir .upstream/diehao
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .upstream/godwit/go.mod
+          cache-dependency-path: .upstream/godwit/go.sum
+
+      - name: Generate Godwit catalogs (if missing)
+        shell: bash
+        run: |
+          if [ ! -f .upstream/godwit/internal/i18n/catalog_gen.go ]; then
+            (cd .upstream/godwit/web && bun install --frozen-lockfile)
+            (cd .upstream/godwit && go tool mygo generate)
+          fi
+
+      - name: Build godwit-maild sidecar & fetch Sqlitecore
+        run: >-
+          node scripts/build-sidecar.mjs
+          --godwit-dir .upstream/godwit
+          --targets ${{ matrix.targets }}
+          --out-dir .upstream/diehao/src-tauri/binaries
+          --resources-dir .upstream/diehao/src-tauri/resources/native
+          --keep-gowork
+
+      - name: Test godwit-maild sidecar
+        shell: bash
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          root_dir="$(pwd -W 2>/dev/null || pwd)"
+          export GOWORK="${root_dir}/.work/sidecar.go.work"
+          (cd sidecar && go test -v ./...)
+
+      - name: Smoke test compiled sidecar with Sqlitecore
+        run: node scripts/smoke-sidecar.mjs
+
+      - name: Apply overlay into Diehao
+        run: node scripts/apply-pro.mjs --diehao-dir .upstream/diehao
+
+      - name: Install Diehao frontend deps & check TS/Vite build
+        working-directory: .upstream/diehao
+        run: |
+          npm ci
+          npm run build
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .upstream/diehao/src-tauri -> target
+
+      - name: Fetch sing-box sidecar
+        working-directory: .upstream/diehao
+        run: node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}
+
+      - name: Check Rust extension compilation
+        working-directory: .upstream/diehao/src-tauri
+        run: cargo check --locked
